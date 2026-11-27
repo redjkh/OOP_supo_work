@@ -1,0 +1,691 @@
+5.1) Explain the differences between a class, an abstract class and an interface in Java
+
+- a class is a template used to construct objects, grouping together state (variables) and behaviours (methods).
+- an abstract class is a class that other classes can inherit from, but that cannot be directly instantiated itself to construct its own objects.
+- an interface is a template that sets out what methods a class inheriting from it must have
+
+
+5.2) Explain what is meant by (dynamic) polymorphism in OOP and explain why it is useful, illustrating your answer with an example.
+
+polymorphism is when one piece of code can work with many kinds of value. Dynamic means which value it works with is decided when running (whereas static is when compiling). It is useful as the programmer need not specify which value the code should take, e.g.
+suppose both person and lecturer define dance():
+
+Person p = new Lecturer();
+p.dance();
+
+in the above code, to execute the computer would lookup p, find its a lecturer, and call lecturer's dance().
+
+
+5.3) A programming language designer proposes adding ‘selective inheritance’ whereby a programmer manually specifies which methods or fields are inherited by any subclasses. Comment on this idea.
+
+Kind of ridiculous, at that point just redefine everything in the class itself and get rid of the idea of inheritance. The whole point of inheritance is so that one change to the parent class can affect all child classes, but if inheritance is selective this feature doesn't work so what's even being inherited?
+
+
+5.4) Multiple inheritance. Consider the following code.
+
+interface Swimmer {
+    default String move() { return "swim"; }
+}
+interface Walker {
+    default String move() { return "walk"; }
+}
+static class Animal {
+    public String move() { return "run"; }
+}
+static class Dog extends Animal implements Walker { }
+
+(a) Explain the diamond problem, and why Java allows a class to implement many interfaces but extend only one class.
+
+if two subclasses inherit from one superclass, then they will have a lot of overlap in methods. This means if another class tries inheriting from both subclasses, there will be a huge amount of overlap in methods the subsubclass is trying to inherit, and it won't be clear which subclass the subsubclass should inherit them from.
+
+(b) A class Duck implements Swimmer, Walker with an empty body does not compile. Why not? Write a Duck whose move() returns "swim and walk" by reusing both default methods.
+
+Because both Swimmer and Walker have methods named move() and its unclear which the Duck should inherit
+
+class Duck extends Animal
+    implements Swimmer, Walker {
+        public String move() {
+            return Swimmer.super.move() + " and " + Walker.super.move()
+        }
+    }
+
+(c) What does new Dog().move() return? State the rule Java uses.
+
+"run", Classes Always Win rule
+
+(d) In Python, class Duck(Swimmer, Walker) is legal even if both classes define move. What does Duck().move() do, and how does Python decide?
+
+it does "swim" because Swimmer is listed first
+
+
+5.5) A Computer Science department keeps track of its CS students using some custom software. Each student is represented by a Student object that features a pass() method that returns true if and only if the student has all 20 ticks to pass the year. The department suddenly starts teaching NS students, who only need 10 ticks to pass. Using inheritance and polymorphism, show how the software can continue to keep all Student objects in one list in code without having to change any classes other than Student.
+
+redefine pass() with a switch case, that changes the inner workings of the pass method depending on whether the student studies CS or NS.
+
+
+5.6) Explain what is meant by coupling between classes, and why high coupling makes code hard to change and hard to test. Illustrate your answer by explaining how depending on an interface rather than a concrete class, and having dependencies passed in (“dependency injection”), reduce coupling.
+
+Coupling is how far a change in one class spreads to others. High coupling makes it harder to change and test code because if a class' code relies on implementation details from another class that are subject to change then its own code may break as a result of that change. Testing (usually) involves a lot of changing code making keeping both classes consistent with each other difficult.
+
+
+5.7) The Liskov substitution principle says that objects of a subclass should be usable anywhere the superclass is expected without surprising the caller.
+(a) The list returned by List.of(1,2,3) is a List<Integer>, but calling its add method throws an UnsupportedOperationException. Does this violate the principle? Consider what the List documentation promises.
+
+No, because List<Integer> is not a subclass of Integer, it's a list of integers. Substitution principal doesn't apply.
+
+(b) Explain how a set of tests written for a superclass can be used to check that a subclass honours the principle.
+
+By running the tests on the subclass. If it passes it honours the principal! if it fails...
+
+
+5.8) In the second of the shape drawing examples in lectures, we relied on the instanceof operator to check which class an object really was. This relies on the language keeping type information about every object at run time. Not all OOP languages make this available. Show how we could modify the shape classes to allow us to determine the true type without using instanceof. Then explain why neither approach is as good as polymorphism.
+
+By creating our own instanceof function within each class.
+Polymorphism is the better approach however as it is much simpler to write in code and makes it much easier to add new shape subclasses without having to modify the rest of the code.
+
+
+5.9) An alternative implementation of a list uses an array as the underlying data structure rather than a linked list.
+(a) Write down the asymptotic complexities of the array-based list methods.
+
+- access by index O(1)
+- add head O(n)
+- remove head O(n)
+- append O(1)
+- size O(1)
+- contains O(n)
+
+(b) Abstract your implementation of OOPLinkedList to extract an appropriate OOPList interface.
+
+done in OOPList
+
+(c) Implement OOPArrayList (which should make use of your interface).
+
+done in OOPArrayList
+
+(d) When adding items to an array-based list, rather than expanding the array by one each time, the array size is often doubled whenever expansion is required. Analyse this approach to get the asymptotic complexities associated with an insertion.
+
+worst case scenario the array gets doubled which has an order of O(n) as n items must be copied over. Insertion then requires moving every item after the inserted item down an index - in a worst case scenario (inserting into the head) that also has an order of O(n). However, since we're doing these processes one after the other and not within eachother the order of insertion is just O(n).
+
+
+5.10. (* skip)
+(a) Create a Java interface for a standard queue (i.e. FIFO).
+(b) Implement OOPListQueue, which should use two OOPLinkedList objects as per the queues you constructed in your FoCS course. You may need to implement a method to reverse lists.
+(c) Implement OOPArrayQueue. Use integer indices to keep track of the head and the tail position.
+(d) State the asymptotic complexities of the two approaches.
+
+
+5.11) Imagine you have two classes: Employee (which embodies being an employee) and Ninja (which embodies being a Ninja). You need to represent an employee who is also a ninja (a common problem in the real world). By creating only one interface and only one class (NinjaEmployee), show how you can do this without having to copy method implementation code from either of the original classes.
+
+turn Ninja and Employee into interfaces which NinjaEmployee can then implement.
+
+
+5.12. (* skip) Lecture 5 represented arithmetic expressions as a sealed interface Expr with records Num, Add and Mul, and evaluated them with a pattern-matching switch.
+(a) Add records for negation (Neg) and variables (Var, holding a name). Write static int eval(Expr e, Map<String, Integer> env), where env gives each variable’s value. What happens if a variable is missing from env and you wrote case Var(String name) -> env.get(name);? What should happen instead?
+(b) Write static String show(Expr e) that prints an expression with as few brackets as possible without changing its meaning, using the usual precedence (unary minus binds tightest, then *, then +). For example, Mul(Add(1, 2), x) prints as (1 + 2) * x but Add(1, Mul(2, x)) prints as 1 + 2 * x. Hint: pass down what kind of operator the expression is an operand of.
+(c) Write static Expr derive(Expr e, String x), the symbolic derivative with respect to x. What does show(derive(...)) print for x × x + 3 × x, and how could the lecture’s simplify help?
+(d) After all this, a Sub record is added to the permits list. What happens to your code? Compare this with what OCaml does for the same change, and say which kind of change the alternative design (an abstract eval method implemented in each record) would have made easier.
+
+
+5.13. (* note for James: I think I'm kind of weak on this topic, so I've attempted answering but want to go over this in the supo!) A library emails borrowers whose loans are overdue, using the class below. (The Lecture 5 exercise injected the date; here the day is already a parameter, and the problem is the email.)
+
+public class OverdueNotifier {
+    public record Loan(String title, String borrower, LocalDate due) {}
+    // Emails the borrower if the loan is overdue on the given day
+    public void check(Loan loan, LocalDate today) {
+        if (today.isAfter(loan.due())) {
+            SmtpMailer mailer = new SmtpMailer("smtp.example.ac.uk");
+            mailer.send(loan.borrower(), "Overdue: " + loan.title());
+        }
+    }
+}
+(a) Explain why it is hard to write a unit test for check, both for the case where an email should be sent and the case where it shouldn’t.
+
+There's no way of being able to tell if an email actually has been sent or not. The sending of the email is tightly coupled with the check of whether an email should be sent or not.
+
+(b) Refactor the class so that sending email goes through an interface that is passed to the constructor.
+
+make send_email a seperate interface that OverdueNotifier checks
+
+(c) Write two tests with a hand-written fake: an overdue loan sends exactly one email, to the right person with the right subject, and a loan due today sends none.
+
+fake_email_sender interface
+
+(d) Write the same two tests using Mockito, with verify. Explain briefly how Mockito can create an object of your interface type when no class implements it.
+
+?!?!?!
+
+(e) In the lecture’s Library test, verify(today).date() added little, but here verify is the whole test. Why the difference? Give an example of a change to OverdueNotifier that should not break its tests but would break tests that verify every interaction.
+
+In the library test a boolean is returned which can be checked, but in this test its a void so we need to verify it???
+
+--------------------------------------------------------
+
+6.1) Predict, with reasons, what the following program prints.
+static class Parent {
+    static { System.out.println("1"); }
+    private String p = say("2");
+    Parent() { System.out.println("3"); }
+}
+static class Child extends Parent {
+    static { System.out.println("4"); }
+    private String c = say("5");
+    Child() { System.out.println("6"); }
+}
+static String say(String s) {
+    System.out.println(s);
+    return s;
+}
+public static void main(String[] args) {
+    new Child();
+    new Child();
+}
+
+1 - parent static
+4 - child static
+2 - parent initialiser
+3 - parent constructor
+5 - child initialiser
+6 - child constructor
+2, 3, 5, 6 - repeat of before without statics (called once per class)
+
+
+6.2) The lectures described the main mechanism to mark objects that can be deleted (or to mark objects that cannot be deleted), but not the deletion process. Compare and contrast the following approaches in terms of performance. Your answer should consider the costs associated with marking and deleting.
+(a) The mark-sweep schemes delete the marked objects, leaving their memory available. A list of free memory chunks is maintained.
+
+Cost is the time the collector spends. BUT fragmentation occurs, leaving holes too small for new objects.
+
+(b) The mark-sweep-compact schemes delete the objects and then compact the memory by moving surviving objects to be adjacent to each other (i.e. no free memory between them).
+
+Cost is allocation time + updating the reference of all blocks to a space without a gap which can get quite expensive if memory is heavily fragmented. BUT afterwards, allocation is just bumping a pointer at the end of the used space.
+
+(c) The mark-copy schemes maintain two memory regions, one of which is active. During the marking process, surviving objects are copied into the other region. Once marking is complete, references are updated to the second region, which becomes active, and the first region is deleted.
+
+Cost is the time the collector spends. (and of copying?) No fragmentation BUT only half of the memory is available for use :(
+
+
+6.3. It is often recommended that we make classes immutable wherever possible. How would you expect this to impact garbage collection?
+
+Positively? immutable references end up leaving memory with nothing pointing to it when they're switched - literally creating garbage. If something is immutable it means we can keep it for the duration of the programs runtime as it will never change.
+
+
+6.4. (W) CPython frees most objects using reference counting, and also runs a separate cycledetecting collector.
+(a) Consider a doubly linked list of three nodes (each node refers to the next and the previous one) whose only external reference, head, is set to None. Explain what reference counting alone would do with the three nodes, and why.
+
+Because each node points to the next and previous one, it creates a cycle, meaning everything is counted as having not only 1 but 2 (two!) references pointing to it. Despite the fact that none of these items are accessible, they will not be deleted.
+
+(b) What would the JVM’s tracing collector do with the equivalent Java object graph?
+
+A graph search from each root marks every object it finds. Because none of the items are reachable from the root, once the search is complete they will be unmarked and therefore deleted.
+
+(c) Give one advantage of reference counting over tracing collection.
+
+If the Java object graph is very dense and complex it can take a long time to pass through the entire thing, whereas reference counting is probably simpler, and therefore won't be as computationally expensive.
+
+
+6.5) Resources are not memory.
+(a) Java’s finalize() method was meant to let an object release resources (such as an open file) before it was garbage collected. It is now deprecated for removal. Why was it a bad idea?
+
+Unclear when it may or may not run as it runs on an unknown thread at an unknown time. Could bring a dead object back to life (bad). Slows the collector down.
+
+(b) Write a class LogFile that writes lines to a file, and show how a caller should use it so that the file is always closed, even if writing throws an exception. (The method Files. newBufferedWriter(path) returns a Writer for a file; it and the writer’s write and close methods may throw IOException, which you can simply declare with throws IOException for now.)
+
+// come back to this
+
+
+6.6. (W) JUnit creates a new instance of the test class for every test method. Explain why the test below passes or fails depending on the order in which JUnit runs the two test methods, and how to fix it.
+class CounterTest {
+    private static List<String> seen = new ArrayList<>();
+    private List<String> mine = new ArrayList<>();
+    @Test
+    void first() {
+        seen.add("first");
+        mine.add("first");
+        assertEquals(1, mine.size());
+    }
+    @Test
+    void second() {
+        seen.add("second");
+        mine.add("second");
+        assertEquals(1, mine.size());
+        assertEquals(1, seen.size());
+    }
+}
+
+seen passes only when second is run, then first.
+mine passes only when one of the tests is run, and definitely fails on the following test.
+fix it by turning it into 1 test that doesn't contradict itself.
+
+
+6.7. (W, optional) Adapt your OOPLinkedList class to be cloneable. Then add a copy constructor, and say which you would rather use.
+
+
+6.8. (W) Explain the purpose of marker interfaces.
+
+it labels the class to let the programmer know what it SHOULD be able to do. e.g. Cloneable.
+
+
+6.9. (optional) A student forgets to use super.clone() in their clone() method:
+public class SomeClass extends SomeOtherClass implements Cloneable {
+    private int[] mData;
+
+    public Object clone() {
+        SomeClass sc = new SomeClass();
+        sc.mData = mData.clone();
+        return sc;
+    }
+}
+Explain what could go wrong, illustrating your answer with an example
+
+a series of highly unlikely yet perfectly devastating cosmic rays pass through the atmosphere and into your laptop, flipping the exact number of bits required to create a bug that emails your supervisor your incomplete supo work with all of your yet-to-be-deleted fake answers.
+
+
+6.10. (*) Consider the following code:
+public class MyClass implements Cloneable{
+    private String mName;
+    private int[] mData;
+
+    // Copy constructor
+    public MyClass(MyClass toCopy) {
+        this.mName = toCopy.mName;
+        this.mData = mData.clone(); // fine because it's an int array so only a shallow copy is needed
+    }
+}
+(a) Complete the copy constructor.
+
+yep!
+
+(b) Make MyClass clone()-able (you should do a deep copy).
+
+I think I did it (implemented Cloneable)
+
+(c) Why might the Java designers have disliked copy constructors?
+
+Copy constructors are not inherited and not polymorphic, given only the reference of the parent it can't tell which copy constructor to call.
+
+(d) Under what circumstances is a copy constructor unambiguously a good solution?
+
+when there's no class hierarchy
+
+
+6.11. Consider the class below. What difficulty is there in providing a deep clone() method for it?
+public class CloneTest {
+    private final int[] mData = new int[100];
+}
+
+An array only holds object references, which each need to be looked through and have their contents copied. Doing that for an array of length 100 is quite a lot!
+
+--------------------------------------------------------
+
+7.1. (W) Using the Java API documentation or otherwise, compare the Java classes Vector, LinkedList, ArrayList and TreeSet.
+
+LinkedList, ArrayList, Vector all implement <<interface>> List.
+ArrayList - good for general purpose, get and add O(1)
+LinkedList - only use when adding or removing a lot everything else is O(n)
+Vector - legacy, ArrayList but threadsafe
+
+Treeset - implements set (acts like a dictionary), keys kept in order
+
+
+7.2. (W) Write an immutable class that represents a 3D point (x, y, z). Give it a natural order such that values are sorted in ascending order by z, then y, then x.
+
+Done in Vector3
+
+
+7.3. (W) Equality and hashing.
+(a) State the contract between equals and hashCode, and explain what goes wrong with a HashSet if a class overrides equals but not hashCode.
+
+Java requires: if equals(o1, o2) then o1.hashCode()==o2.hashCode()
+if a class overrides equals but not hashCode its possible that the above won't hold true anymore.
+
+(b) What does demo() below return, and why? A test that uses code like this passes on some runs and fails on others. Suggest why.
+
+static class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Point p && p.x == x && p.y == y;
+    }
+    @Override
+    public int hashCode() { return Objects.hash(x, y); }
+}
+
+static boolean demo() {
+    Set<Point> visited = new HashSet<>();
+    Point p = new Point(1, 2);
+    visited.add(p);
+    p.x = 5;
+    return visited.contains(p);
+}
+
+it returns false. p may be in visited, but contains() won't find it because the hashcode it calculates will be different due to p.x changing.
+
+
+7.4. (W) After the following code runs, what do a and b contain, and what happens if you call a.add("Max") or b.add("Max")? Explain the difference between an unmodifiable view and an immutable copy.
+
+List<String> names = new ArrayList<>(List.of("Ada", "Bob"));
+List<String> a = Collections.unmodifiableList(names);
+List<String> b = List.copyOf(names);
+names.add("Eve");
+
+names.add("Eve") changes a but not b.
+neither a.add nor b.add will compile.
+unmodifiable = you cannot change any values through THAT pointer, immutable = cannot be changed.
+
+
+7.5. (W) Iteration. The method below is meant to remove the even numbers from a list.
+
+static void removeEvens(List<Integer> xs) {
+    for (Integer x : xs) {
+        if (x % 2 == 0) {
+            xs.remove(x);
+        }
+    }
+}
+
+(a) What happens when it is called on an ArrayList containing 2, 4, 6 and 7? Why?
+
+throws ConcurrentModificationException; you can't remove from a collection while a for-each loop walks it.
+
+(b) A student rewrites the loop with an index, as below. Find an input for which it gives the wrong answer, and explain.
+
+static void removeEvensByIndex(List<Integer> xs) {
+    for (int i = 0; i < xs.size(); i++) {
+        if (xs.get(i) % 2 == 0) {
+            xs.remove(i);
+        }
+    }
+}
+
+[1, 2, 4, 5] <- 2 even numbers are next to eachother, so when 2 is removed 4 "takes" its index, but because that index has already been checked, 4 is skipped over and goes unnoticed.
+
+(c) Write a correct version using an explicit Iterator. What does Python do if you remove items from a list while a for loop is iterating over it?
+
+static void removeEvens(Iterator<Integer> xs) {
+    while (xs.hasNext()) {
+        if (xs.next() % 2 == 0) {
+            xs.remove();
+        }
+    }
+}
+
+
+7.6. Write a Java class that can store a series of student names and their corresponding marks (percentages) for the year. Your class should use at least one Map and should be able to output a List of all students (sorted alphabetically); a List containing the names of the top P% of the year as well; and the median mark.
+
+Done in StudentMarks
+
+
+7.7. You need to implement a RecentFiles list for an application. This list will store the paths to the 10 most recently opened files. Every time a new file is opened, its path is added to the start of the list, and if the list is now over 10 items, the last item is removed. Which implementation of List — ArrayList or LinkedList — would be the more performant choice for this specific task, and why? Is asymptotic complexity the right way to decide here?
+
+Ordinarily it would be LinkedList because items are pretty frequently being added and removed and with ArrayList you'd be worried that it would exceed the limit but like its a constant 10 items so thats not a problem?? Just use an ArrayDeque!
+
+
+7.8. (skip) Explain why the following code excerpts behave differently when compiled and run:
+
+String s1 = new String("Hi");
+String s2 = new String("Hi");
+System.out.println(s1 == s2);
+
+String s3 = "Hi";
+String s4 = "Hi";
+System.out.println(s3 == s4);
+
+
+7.9. The user of the class Car below wishes to maintain a collection of Car objects such that they can be iterated over in some specific order.
+
+public class Car {
+    private final String manufacturer;
+    private final int age;
+    public Car(String manufacturer, int age) {
+        this.manufacturer = manufacturer;
+        this.age = age;
+    }
+    public String getManufacturer() { return manufacturer; }
+    public int getAge() { return age; }
+}
+(a) Show how to keep the collection sorted alphabetically by the manufacturer without writing a Comparator.
+
+implement Comparable<Car>
+then
+@Override
+public int compareTo(Car other) {
+    return this.manufacturer.compareTo(other.manufacturer);
+}
+
+(b) Using a Comparator, show how to keep the collection sorted by (manufacturer, age). i.e. sort first by manufacturer, and sub-sort by age.
+
+where cars is a collection of Car:
+cars.sort(Comparator.comparing(Car::manufacturer)
+                    .thenComparing(Car::age));
+
+(c) If the collection is a TreeSet, what happens in (a) when two different cars have the same manufacturer? What about in (b)?
+
+it will treat the 2 cars as duplicate elements as compareTo == 0, and the second car won't be added. in part b its fine because they're then sorted by age (unless they have the same age then unlucky).
+
+
+7.10. (* skip) Write a Java program that reads in a text file that contains two integers on each line, separated by a comma (i.e. two columns in a comma-separated file). Your program should print out the same set of numbers, but sorted by the first column and subsorted by the second. (Files.readAllLines(Path.of(filename)) returns the lines of a file as a List<String>; String.split and Integer.parseInt will do the rest.)
+
+
+7.11. Refactor the following code to use method references instead of explicit lambdas.
+
+public class StringUtils {
+    public static void main(String[] args) {
+        List<String> words = List.of("Apple", "Banana", "Cherry");
+        // 1. Print each word
+        words.forEach(s -> System.out.println(s));
+
+        // 2. Get list of lengths
+        List<Integer> lengths = words.stream()
+        .map(s -> s.length())
+        .toList();
+
+        // 3. Create new String objects
+        List<String> copies = words.stream()
+        .map(s -> new String(s))
+        .toList();
+    }
+}
+
+public class StringUtils {
+    public static void main(String[] args) {
+        List<String> words = List.of("Apple", "Banana", "Cherry");
+        // 1. Print each word
+        words.forEach(System.out::println);
+
+        // 2. Get list of lengths
+        List<Integer> lengths = words.stream()
+        .map(String::length)
+        .toList();
+
+        // 3. Create new String objects
+        List<String> copies = words.stream()
+        .map(String::new)
+        .toList();
+    }
+}
+
+
+7.12. (*) Using Streams. You have a List<Book>:
+
+public record Book(String title, String author, int pages) {}
+
+List<Book> library = List.of(
+    new Book("Moby Dick", "Herman Melville", 720),
+    new Book("1984", "George Orwell", 328),
+    new Book("Ulysses", "James Joyce", 730),
+    new Book("War and Peace", "Leo Tolstoy", 1225)
+);
+(a) Write a single Java stream pipeline that returns a List<String> containing only the titles of the books that have more than 500 pages, sorted alphabetically by title.
+
+library.stream().filter(b -> b.pages() > 500).sorted(comparing(Book::title).map(Book::title).toList();
+
+(b) Which of the operations in your pipeline are intermediate and which are terminal? Explain what it means for streams to be lazy, and how many times book.pages() would be called if you replaced the last step with .findFirst().
+
+all of the operations except toList are lazy, meaning nothing is actually executed until the terminal operation is called. If I replaced it with findFirst it would only be called once because the first book Moby Dick is already over 500 pages.
+
+(c) Write the equivalent Python list comprehension. Which Python construct is lazy in the way a stream is?
+
+[b.name
+    for b in sorted(library,
+        key=lambda b: b.title)
+    if b.pages > 500]
+
+
+-----------------------------------------------------------
+
+8.1. (W) Explain in detail why Java’s Generics do not support the use of primitive types as the parameterised type. Why can you not instantiate objects of the template type in generics (i.e. why is new T() forbidden?)
+
+Because T becomes Object and a primitive is not an Object.
+new T() forbidden because T is unknown when the program runs.
+
+
+8.2. (W) Rewrite your OOPList interface and OOPLinkedList class to support lists of types other than integers using Generics. e.g. OOPLinkedList<Double>.
+
+Done in OOPList, OOPLinkedListElement, OOPLinkedList (and also caused me to make changes to OOPArrayList)
+
+8.3. Bounded type parameters. Lecture 8 wrote static <T extends Comparable<T» T max(List<T> xs).
+(a) Write static <T extends Comparable<T» boolean isSorted(List<T> xs) in the same style.
+
+Done in EightThree no clue if it's in the same style I couldn't find the original code.
+
+(b) Consider these classes:
+static class Person implements Comparable<Person> {
+    private final String name;
+    Person(String name) { this.name = name; }
+    public int compareTo(Person other) { return name.compareTo(other.name); }
+}
+static class Student extends Person {
+    Student(String name) { super(name); }
+}
+
+Given a variable List<Student> students, why does isSorted(students) not compile, even though every Student can be compared with every other? (The same happens for a List<LocalDate>: LocalDate implements Comparable<ChronoLocalDate>.) Change the bound so that both calls compile, and explain your change using producer-extends, consumer-super.
+
+isSorted students won't compile because generics are invariant and so students won't be treated like Persons in this case.
+
+(c) Write a generic record Range<T ...>(T lo, T hi) with a method boolean contains(T x) that works for Integer, String and LocalDate. What does T erase to?
+
+I hope I remember to come back to this one
+
+
+8.4. (W) Explain the notion of wildcards in Java Generics.
+
+Wildcards allow the writing of reusable methods without sacrificing safety - using "?". e.g. List<?>, a list of unknown type which can be bounded using extends and super.
+
+
+8.5. (W) Variance.
+(a) For each numbered line, say whether it compiles, and if so whether it can fail at run time.
+
+Object[] objects = new String[2]; // 1
+objects[0] = "hello"; // 2
+objects[1] = Integer.valueOf(42); // 3
+
+List<Object> list = new ArrayList<String>(); // 4
+
+1. compiles, runs
+2. compiles, runs
+3. compiles, crashes
+4. doesn't compile
+
+(b) Use your answer to explain why Java’s arrays are said to be covariant and reified, why generics are invariant, and why you can’t create an array of a generic type such as new List<String>[10].
+
+Java's arrays are reified: each one knows its element type at runtime. Covariance shown in line 2. You can't do List<String>[10] because List<String> undergoes type erasure during compilation meaning a reified array cannot be created from it.
+
+(c) An overriding method may return a subtype of the overridden method’s return type, so MyClass can override Object clone() with MyClass clone(). These are covariant return types. Why is this safe, when covariant arrays were not?
+
+Because methods don't undergo type erasure at compilation.
+
+
+8.6. (W) Functional interfaces.
+(a) What makes an interface a functional interface, and why can a lambda only be used where one is expected?
+
+a functional interface is an interface that declares exactly one abstract method (as opposed to multiple.) You can only use a lambda where one is expected because it's a function that returns something, so it can only be used where a particular value is needed.
+
+(b) Write a generic method filter that takes a List<T> and a Predicate and returns a new list of the elements that satisfy the predicate. Why might the parameter be declared as Predicate<? super T> rather than Predicate<T>?
+
+stolen cheekily from lecture notes:
+
+@FunctionalInterface
+interface Predicate<T> {
+    boolean test(T t);
+}
+
+// Method accepting a functional interface
+static <T> List<T> filter(List<T> xs, Predicate<T> p) {
+    List<T> out = new ArrayList<>();
+    for (T x : xs) {
+        if (p.test(x)) out.add(x);
+    }
+    return out;
+}
+
+super T may be used instead of just T if we're "consuming" data to write with and not just reading it, as the compiler will ever so slightly erase its type but not fully back to Object so it'll be more efficient?
+
+(c) For each lambda, name a type from java.util.function it could be assigned to: s -> s.isEmpty(), () -> new ArrayList<String>(), s -> System.out.println(s), s -> s.length().
+
+I don't really get this q:
+function that takes string as input? function? function that takes string as input? function that takes string as input?
+
+
+8.7. (W) A colleague’s class produces an “unchecked” compiler warning. Their AI assistant suggests adding @SuppressWarnings("unchecked"), as shown.
+
+private List items = new ArrayList(); // raw type
+
+@SuppressWarnings("unchecked")
+public void add(String item) {
+    items.add(item);
+}
+public String first() {
+    return (String) items.get(0);
+}
+public List getItems() { // raw type leaks out
+    return items;
+}
+(a) What is a raw type, and why does Java still accept them?
+
+a raw type is like List with no <Type> added onto it. It still accepts them because it promised backwards compatibility forever.
+
+(b) Show how a caller could put an Integer into an Inventory without any compiler error, and where the program would eventually fail.
+
+what Inventory??? like so?:
+List names = new ArrayList();
+names.add("Ada");
+names.add(42);
+String s = (String) names.get(1);
+
+(c) Rewrite the class so it needs no casts and no suppressed warnings.
+
+private List<String> items = new ArrayList();
+
+
+8.8. (*) The following code will not compile. It is intended to take a list of Doubles and add them to a list of Numbers.
+
+import java.util.List;
+import java.util.ArrayList;
+
+public class Example {
+    public static void main(String[] args) {
+        List<Double> doubles = List.of(1.1, 2.2, 3.3);
+        List<Number> numbers = new ArrayList<>();
+
+        // This call fails to compile
+        addItems(doubles, numbers);
+        System.out.println(numbers);
+    }
+    // This method signature is too restrictive
+    public static <T> void addItems(List<T> src, List<T> dest) {
+        for (T t : src) {
+            dest.add(t);
+        }
+    }
+}
+
+(a) Explain why the call addItems(doubles, numbers) fails to compile.
+
+because src and dest are both of type List<T> which implies that they'd be of the same type, so when it's called on different types it fails to compile.
+
+(b) Fix the signature of the addItems method using bounded wildcards so that the main method compiles and runs correctly.
+
+public static <T> void addItems(List<?> src, List<T> dest)
+
+
+8.9. (* skip) Java provides the List interface and an abstract class that implements much of it called AbstractList. The intention is that you can extend AbstractList and just fill in a few implementation details to have a Collections-compatible structure. Write a new class CollectionArrayList that implements a mutable Collections-compatible Generics array-based list using this technique. Comment on any difficulties you encounter.

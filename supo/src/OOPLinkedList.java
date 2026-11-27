@@ -1,26 +1,27 @@
-public class OOPLinkedList {
-    private OOPLinkedListElement hd;
+public class OOPLinkedList<T> implements OOPList<T>{
+    private OOPLinkedListElement<T> hd;
 
     public OOPLinkedList() {
         this.hd = null;
     }
 
-    // James: Good
     // adding elements
-    public void addHd(int value) {
-        this.hd = new OOPLinkedListElement(value, this.hd);
+    @Override
+    public void addHd(T value) {
+        this.hd = new OOPLinkedListElement<T>(value, this.hd);
     }
 
     // getting elements
-    public int getHd() {
+    @Override
+    public T getHd() {
         if (this.hd == null) {
-            // James: Good error checking
             throw new IllegalStateException("empty list you joker");
         }
         return this.hd.getX();
     }
 
     // removing elements
+    @Override
     public void removeHd() {
         if (this.hd == null) {
             throw new IllegalStateException("empty list you joker");
@@ -29,8 +30,9 @@ public class OOPLinkedList {
     }
 
     // get nth element
-    public int getNth(int n) {
-        OOPLinkedListElement tmp = this.hd;
+    @Override
+    public T getNth(int n) {
+        OOPLinkedListElement<T> tmp = this.hd;
         if (tmp == null) {
             throw new IllegalStateException("empty list you joker");
         }
@@ -45,9 +47,10 @@ public class OOPLinkedList {
     }
 
     // get length
+    @Override
     public int getLength() {
         int counter = 0;
-        OOPLinkedListElement tmp = this.hd;
+        OOPLinkedListElement<T> tmp = this.hd;
         while (tmp != null) {
             tmp = tmp.getNext();
             counter++;
