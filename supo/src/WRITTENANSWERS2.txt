@@ -3,7 +3,7 @@
 - a class is a template used to construct objects, grouping together state (variables) and behaviours (methods).
 - an abstract class is a class that other classes can inherit from, but that cannot be directly instantiated itself to construct its own objects.
 - an interface is a template that sets out what methods a class inheriting from it must have
-
+James: Yes
 
 5.2) Explain what is meant by (dynamic) polymorphism in OOP and explain why it is useful, illustrating your answer with an example.
 
@@ -15,11 +15,13 @@ p.dance();
 
 in the above code, to execute the computer would lookup p, find its a lecturer, and call lecturer's dance().
 
+James: Yes
 
 5.3) A programming language designer proposes adding ‘selective inheritance’ whereby a programmer manually specifies which methods or fields are inherited by any subclasses. Comment on this idea.
 
 Kind of ridiculous, at that point just redefine everything in the class itself and get rid of the idea of inheritance. The whole point of inheritance is so that one change to the parent class can affect all child classes, but if inheritance is selective this feature doesn't work so what's even being inherited?
 
+James: Yes. Totally ridiculous.
 
 5.4) Multiple inheritance. Consider the following code.
 
@@ -53,36 +55,44 @@ class Duck extends Animal
 
 "run", Classes Always Win rule
 
+James: Yes (and the closest in the hierarchy)
+
 (d) In Python, class Duck(Swimmer, Walker) is legal even if both classes define move. What does Duck().move() do, and how does Python decide?
 
 it does "swim" because Swimmer is listed first
 
+James: All Good.
 
 5.5) A Computer Science department keeps track of its CS students using some custom software. Each student is represented by a Student object that features a pass() method that returns true if and only if the student has all 20 ticks to pass the year. The department suddenly starts teaching NS students, who only need 10 ticks to pass. Using inheritance and polymorphism, show how the software can continue to keep all Student objects in one list in code without having to change any classes other than Student.
 
 redefine pass() with a switch case, that changes the inner workings of the pass method depending on whether the student studies CS or NS.
 
+James: The intention of the question is to provide actual Java code for this. The switch would work, but is inelegant (on an OOP course). Arguably better (and arguably also not better) would be to have a subclass of Student called NSStudent, which overrides the pass() method to check for 10 ticks instead of 20. Then you can have a list of Students, and it can contain both Student and NSStudent objects, and calling pass() on any of them will work correctly.
 
 5.6) Explain what is meant by coupling between classes, and why high coupling makes code hard to change and hard to test. Illustrate your answer by explaining how depending on an interface rather than a concrete class, and having dependencies passed in (“dependency injection”), reduce coupling.
 
 Coupling is how far a change in one class spreads to others. High coupling makes it harder to change and test code because if a class' code relies on implementation details from another class that are subject to change then its own code may break as a result of that change. Testing (usually) involves a lot of changing code making keeping both classes consistent with each other difficult.
 
+James: Sort of (and missing the point about interfaces vs concrete classes). Coupling is where the functionality of one class *depends on* that of others. This is the root cause of the 'spread' you refer to.
 
 5.7) The Liskov substitution principle says that objects of a subclass should be usable anywhere the superclass is expected without surprising the caller.
 (a) The list returned by List.of(1,2,3) is a List<Integer>, but calling its add method throws an UnsupportedOperationException. Does this violate the principle? Consider what the List documentation promises.
 
 No, because List<Integer> is not a subclass of Integer, it's a list of integers. Substitution principal doesn't apply.
 
+James: No - no-one is really suggesting it is a subclass of Integer. It *is-a* List<T>, and the List documentation states that the add method is optional (https://docs.oracle.com/javase/8/docs/api/java/util/List.html) So the behaviour is not surprising to the caller.
+
 (b) Explain how a set of tests written for a superclass can be used to check that a subclass honours the principle.
 
 By running the tests on the subclass. If it passes it honours the principal! if it fails...
-
+James: Yes
 
 5.8) In the second of the shape drawing examples in lectures, we relied on the instanceof operator to check which class an object really was. This relies on the language keeping type information about every object at run time. Not all OOP languages make this available. Show how we could modify the shape classes to allow us to determine the true type without using instanceof. Then explain why neither approach is as good as polymorphism.
 
 By creating our own instanceof function within each class.
 Polymorphism is the better approach however as it is much simpler to write in code and makes it much easier to add new shape subclasses without having to modify the rest of the code.
 
+James: Yes. Although in your example you would not have to modify previous classes.
 
 5.9) An alternative implementation of a list uses an array as the underlying data structure rather than a linked list.
 (a) Write down the asymptotic complexities of the array-based list methods.
@@ -93,6 +103,8 @@ Polymorphism is the better approach however as it is much simpler to write in co
 - append O(1)
 - size O(1)
 - contains O(n)
+
+James: Yes
 
 (b) Abstract your implementation of OOPLinkedList to extract an appropriate OOPList interface.
 
@@ -106,6 +118,7 @@ done in OOPArrayList
 
 worst case scenario the array gets doubled which has an order of O(n) as n items must be copied over. Insertion then requires moving every item after the inserted item down an index - in a worst case scenario (inserting into the head) that also has an order of O(n). However, since we're doing these processes one after the other and not within eachother the order of insertion is just O(n).
 
+James: And O(1) for an append (an insertion at the end)
 
 5.10. (* skip)
 (a) Create a Java interface for a standard queue (i.e. FIFO).
@@ -118,6 +131,7 @@ worst case scenario the array gets doubled which has an order of O(n) as n items
 
 turn Ninja and Employee into interfaces which NinjaEmployee can then implement.
 
+James: Again, the idea here is to actually write the Java code. And your answer breaks the requirement of "only one interface" (you have two). Can discuss in supervision.
 
 5.12. (* skip) Lecture 5 represented arithmetic expressions as a sealed interface Expr with records Num, Add and Mul, and evaluated them with a pattern-matching switch.
 (a) Add records for negation (Neg) and variables (Var, holding a name). Write static int eval(Expr e, Map<String, Integer> env), where env gives each variable’s value. What happens if a variable is missing from env and you wrote case Var(String name) -> env.get(name);? What should happen instead?
@@ -127,6 +141,7 @@ turn Ninja and Employee into interfaces which NinjaEmployee can then implement.
 
 
 5.13. (* note for James: I think I'm kind of weak on this topic, so I've attempted answering but want to go over this in the supo!) A library emails borrowers whose loans are overdue, using the class below. (The Lecture 5 exercise injected the date; here the day is already a parameter, and the problem is the email.)
+James: Cool - trying to answer questions on topics you are weak on is exactly the point!
 
 public class OverdueNotifier {
     public record Loan(String title, String borrower, LocalDate due) {}
@@ -142,6 +157,8 @@ public class OverdueNotifier {
 
 There's no way of being able to tell if an email actually has been sent or not. The sending of the email is tightly coupled with the check of whether an email should be sent or not.
 
+James: The issue here is that the SmtpMailer is created inside the method, so you can't replace it with a fake or mock to check whether send() was called. You could try to use a real SMTP server, but that would be slow and have an external dependency (we always need a live email connection to run the tests). For *not* receiving an email you would need to wait for a while...and a test could pass if the internet was broken.
+
 (b) Refactor the class so that sending email goes through an interface that is passed to the constructor.
 
 make send_email a seperate interface that OverdueNotifier checks
@@ -153,6 +170,8 @@ fake_email_sender interface
 (d) Write the same two tests using Mockito, with verify. Explain briefly how Mockito can create an object of your interface type when no class implements it.
 
 ?!?!?!
+
+James: Mockito is great! To be covered in supervision.
 
 (e) In the lecture’s Library test, verify(today).date() added little, but here verify is the whole test. Why the difference? Give an example of a change to OverdueNotifier that should not break its tests but would break tests that verify every interaction.
 
@@ -188,6 +207,7 @@ public static void main(String[] args) {
 6 - child constructor
 2, 3, 5, 6 - repeat of before without statics (called once per class)
 
+James: Yes
 
 6.2) The lectures described the main mechanism to mark objects that can be deleted (or to mark objects that cannot be deleted), but not the deletion process. Compare and contrast the following approaches in terms of performance. Your answer should consider the costs associated with marking and deleting.
 (a) The mark-sweep schemes delete the marked objects, leaving their memory available. A list of free memory chunks is maintained.
@@ -202,10 +222,13 @@ Cost is allocation time + updating the reference of all blocks to a space withou
 
 Cost is the time the collector spends. (and of copying?) No fragmentation BUT only half of the memory is available for use :(
 
+James: All are O(n) [n = number of objects] for the mark phase. The compact phase is O(s) where s = survivors (< n). The last approach enables the compact to be done in parallel with other processing.
 
 6.3. It is often recommended that we make classes immutable wherever possible. How would you expect this to impact garbage collection?
 
 Positively? immutable references end up leaving memory with nothing pointing to it when they're switched - literally creating garbage. If something is immutable it means we can keep it for the duration of the programs runtime as it will never change.
+
+James: More likely to be a bit negative. Immutability can mean we have many more objects to track and objects become released for GC more often; and hence increasing the cost. On the other had these objects are usually recycled quickly and this is optimised in the JVM, so impact is often negligible unless you are using immutable objects in an unsuitable way.
 
 
 6.4. (W) CPython frees most objects using reference counting, and also runs a separate cycledetecting collector.
@@ -217,15 +240,20 @@ Because each node points to the next and previous one, it creates a cycle, meani
 
 A graph search from each root marks every object it finds. Because none of the items are reachable from the root, once the search is complete they will be unmarked and therefore deleted.
 
+James: Yes
+
 (c) Give one advantage of reference counting over tracing collection.
 
 If the Java object graph is very dense and complex it can take a long time to pass through the entire thing, whereas reference counting is probably simpler, and therefore won't be as computationally expensive.
 
+James: Yes
 
 6.5) Resources are not memory.
 (a) Java’s finalize() method was meant to let an object release resources (such as an open file) before it was garbage collected. It is now deprecated for removal. Why was it a bad idea?
 
 Unclear when it may or may not run as it runs on an unknown thread at an unknown time. Could bring a dead object back to life (bad). Slows the collector down.
+
+James: Basically yes; how can it bring a dead object back to life, and why does it slow the collector down?
 
 (b) Write a class LogFile that writes lines to a file, and show how a caller should use it so that the file is always closed, even if writing throws an exception. (The method Files. newBufferedWriter(path) returns a Writer for a file; it and the writer’s write and close methods may throw IOException, which you can simply declare with throws IOException for now.)
 
@@ -255,6 +283,7 @@ seen passes only when second is run, then first.
 mine passes only when one of the tests is run, and definitely fails on the following test.
 fix it by turning it into 1 test that doesn't contradict itself.
 
+James: Turning it into one test is not good practice. Instead one added a @Before or @BeforeEach (Junit 4/5). This will then instantiate the shared lists. Or, easier in this case, make seen non-static.
 
 6.7. (W, optional) Adapt your OOPLinkedList class to be cloneable. Then add a copy constructor, and say which you would rather use.
 
@@ -263,6 +292,7 @@ fix it by turning it into 1 test that doesn't contradict itself.
 
 it labels the class to let the programmer know what it SHOULD be able to do. e.g. Cloneable.
 
+James: Yes
 
 6.9. (optional) A student forgets to use super.clone() in their clone() method:
 public class SomeClass extends SomeOtherClass implements Cloneable {
@@ -278,6 +308,7 @@ Explain what could go wrong, illustrating your answer with an example
 
 a series of highly unlikely yet perfectly devastating cosmic rays pass through the atmosphere and into your laptop, flipping the exact number of bits required to create a bug that emails your supervisor your incomplete supo work with all of your yet-to-be-deleted fake answers.
 
+James: That does indeed sound like a very realistic problem case.
 
 6.10. (*) Consider the following code:
 public class MyClass implements Cloneable{
@@ -293,18 +324,25 @@ public class MyClass implements Cloneable{
 (a) Complete the copy constructor.
 
 yep!
+James: Agreed
 
 (b) Make MyClass clone()-able (you should do a deep copy).
 
 I think I did it (implemented Cloneable)
 
+James: You also need to implement clone()! Object has a clone() method...the marker interface says that you have overridden this to be useful.
+
 (c) Why might the Java designers have disliked copy constructors?
 
 Copy constructors are not inherited and not polymorphic, given only the reference of the parent it can't tell which copy constructor to call.
 
+James: to make this clearer, note what happens if we have a sub-class object and we clone it knowing only its superclass. We will *not* get a sub-class in this case with a copy constructor.
+
 (d) Under what circumstances is a copy constructor unambiguously a good solution?
 
 when there's no class hierarchy
+
+James: And when there can *be* no deeper class hierarchy - i.e. when the class is final.
 
 
 6.11. Consider the class below. What difficulty is there in providing a deep clone() method for it?
@@ -314,9 +352,11 @@ public class CloneTest {
 
 An array only holds object references, which each need to be looked through and have their contents copied. Doing that for an array of length 100 is quite a lot!
 
+James: No. The array is of ints, so there are no objects. I actually disagree with this question - there is no issue that I can see (the official answer says it is due to the 'final' sytate, but that is fine here)
+
 --------------------------------------------------------
 
-7.1. (W) Using the Java API documentation or otherwise, compare the Java classes Vector, LinkedList, ArrayList and TreeSet.
+7.1. (W) Using the Java API documentation or otherwise, compare the Java classes Vector, LinkedList, ArrayList and TreeSet.s
 
 LinkedList, ArrayList, Vector all implement <<interface>> List.
 ArrayList - good for general purpose, get and add O(1)
@@ -336,6 +376,8 @@ Done in Vector3
 
 Java requires: if equals(o1, o2) then o1.hashCode()==o2.hashCode()
 if a class overrides equals but not hashCode its possible that the above won't hold true anymore.
+
+James: Yes
 
 (b) What does demo() below return, and why? A test that uses code like this passes on some runs and fails on others. Suggest why.
 
@@ -360,6 +402,7 @@ static boolean demo() {
 
 it returns false. p may be in visited, but contains() won't find it because the hashcode it calculates will be different due to p.x changing.
 
+James: Yes
 
 7.4. (W) After the following code runs, what do a and b contain, and what happens if you call a.add("Max") or b.add("Max")? Explain the difference between an unmodifiable view and an immutable copy.
 
@@ -372,6 +415,7 @@ names.add("Eve") changes a but not b.
 neither a.add nor b.add will compile.
 unmodifiable = you cannot change any values through THAT pointer, immutable = cannot be changed.
 
+James: Yes
 
 7.5. (W) Iteration. The method below is meant to remove the even numbers from a list.
 
@@ -399,6 +443,8 @@ static void removeEvensByIndex(List<Integer> xs) {
 
 [1, 2, 4, 5] <- 2 even numbers are next to eachother, so when 2 is removed 4 "takes" its index, but because that index has already been checked, 4 is skipped over and goes unnoticed.
 
+James: There is actually something else going on here. the use of int instead of Integer in the loop means that a different remove() method is called - one that removes by index.
+
 (c) Write a correct version using an explicit Iterator. What does Python do if you remove items from a list while a for loop is iterating over it?
 
 static void removeEvens(Iterator<Integer> xs) {
@@ -409,16 +455,19 @@ static void removeEvens(Iterator<Integer> xs) {
     }
 }
 
+James: yes
 
 7.6. Write a Java class that can store a series of student names and their corresponding marks (percentages) for the year. Your class should use at least one Map and should be able to output a List of all students (sorted alphabetically); a List containing the names of the top P% of the year as well; and the median mark.
 
 Done in StudentMarks
 
+James: Yes
 
 7.7. You need to implement a RecentFiles list for an application. This list will store the paths to the 10 most recently opened files. Every time a new file is opened, its path is added to the start of the list, and if the list is now over 10 items, the last item is removed. Which implementation of List — ArrayList or LinkedList — would be the more performant choice for this specific task, and why? Is asymptotic complexity the right way to decide here?
 
 Ordinarily it would be LinkedList because items are pretty frequently being added and removed and with ArrayList you'd be worried that it would exceed the limit but like its a constant 10 items so thats not a problem?? Just use an ArrayDeque!
 
+James: Yes. The issue is that items are added to the start (appending is fine for an ArrayList). An ArrayList could be used here given we have a limit of 10 if for example we kept an exra int that recorded where the current 'most recent' item was, and then we could just overwrite the oldest item when we added a new one.
 
 7.8. (skip) Explain why the following code excerpts behave differently when compiled and run:
 
@@ -452,16 +501,21 @@ public int compareTo(Car other) {
     return this.manufacturer.compareTo(other.manufacturer);
 }
 
+James: Yes.
+
 (b) Using a Comparator, show how to keep the collection sorted by (manufacturer, age). i.e. sort first by manufacturer, and sub-sort by age.
 
 where cars is a collection of Car:
 cars.sort(Comparator.comparing(Car::manufacturer)
                     .thenComparing(Car::age));
 
+James: Yes. One option.
+
 (c) If the collection is a TreeSet, what happens in (a) when two different cars have the same manufacturer? What about in (b)?
 
 it will treat the 2 cars as duplicate elements as compareTo == 0, and the second car won't be added. in part b its fine because they're then sorted by age (unless they have the same age then unlucky).
 
+James: Yes.
 
 7.10. (* skip) Write a Java program that reads in a text file that contains two integers on each line, separated by a comma (i.e. two columns in a comma-separated file). Your program should print out the same set of numbers, but sorted by the first column and subsorted by the second. (Files.readAllLines(Path.of(filename)) returns the lines of a file as a List<String>; String.split and Integer.parseInt will do the rest.)
 
@@ -504,6 +558,7 @@ public class StringUtils {
     }
 }
 
+James: yes
 
 7.12. (*) Using Streams. You have a List<Book>:
 
@@ -519,9 +574,13 @@ List<Book> library = List.of(
 
 library.stream().filter(b -> b.pages() > 500).sorted(comparing(Book::title).map(Book::title).toList();
 
+James: Yes, except that this won't actually compile as you are missing a ')'. Always write this sort of thing in a jave code file to catch these errors. (Although admittedly that is not true in an exam)
+
 (b) Which of the operations in your pipeline are intermediate and which are terminal? Explain what it means for streams to be lazy, and how many times book.pages() would be called if you replaced the last step with .findFirst().
 
 all of the operations except toList are lazy, meaning nothing is actually executed until the terminal operation is called. If I replaced it with findFirst it would only be called once because the first book Moby Dick is already over 500 pages.
+
+James: No. It would be called 4 times, because we have to sort them all to find the first one.
 
 (c) Write the equivalent Python list comprehension. Which Python construct is lazy in the way a stream is?
 

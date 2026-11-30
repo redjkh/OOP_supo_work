@@ -1,4 +1,4 @@
-public class Vector3 {
+public class Vector3 implements Comparable<Vector3> {
     public final double x, y, z;
 
     public Vector3(double uniform) {
@@ -11,6 +11,8 @@ public class Vector3 {
         this.z = z;
     }
 
+    // James: Two points were missing (I have added). @Override and the implementation of Comparable
+    @Override
     public int compareTo(Vector3 other) {
         if (this.z < other.z) {
             return -1;

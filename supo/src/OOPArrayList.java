@@ -1,4 +1,7 @@
 public class OOPArrayList implements OOPList<Integer> {
+
+    // James: All good, but would be much better (since you are using geenrics) to have the class be OOPArrayList<T>
+    // and the data array be T[] data. Then you can use it for any type, not just Integer.
     private int[] data;
     private int size;
 
@@ -27,6 +30,8 @@ public class OOPArrayList implements OOPList<Integer> {
 
     @Override
     public void removeHd(){
+        // James: I would argue that it would be better to create a new array ahd use system.arraycopy to copy the elements over, rather than shifting them all down one by one.
+        // This is more efficient and simpler to read.
         for (int i = 0; i < this.size - 1; i++) {
             this.data[i] = this.data[i + 1];
         }
