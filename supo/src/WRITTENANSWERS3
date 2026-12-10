@@ -29,16 +29,19 @@ public class RetValTest {
     public static int extractCamEmail(String sentence) {
         if (sentence == null || sentence.length() == 0)
             return -1; // Error sentence empty
+            // James: This should be an Exception too!
 
         try {
             String tokens[] = sentence.split(" "); // split into tokens
             for (int i = 0; i < tokens.length; i++) {
                 if (not tokens[i].endsWith("@cam.ac.uk")) {
+                // James: Where is NoCamEmailException defined or constructed?
                     throw NoCamEmailException;
                 }
                 sEmail = tokens[i];
                 System.out.println("Success: " + RetValTest.sEmail); // success
             }
+            // James: much better to include the error text in the Exception when it is thrown
         } catch (IllegalArgumentException e) {
             System.out.println("Supplied string empty");
         } catch (NoCamEmailException e) {
@@ -68,6 +71,7 @@ and get, and once with no if at all, using map and orElse. What has been gained 
 the null version?
 
 public Optional<String> findEmail(String crsid) {
+    // James: This needs to be Optional.ofNullable(...) - this will throw an exception if the email is not found
     return Optional.of(emails.get(crsid));
 }
 
@@ -85,11 +89,14 @@ findEmail("eu244").ifPresent().orElseGet(() -> System.out.println("No email for 
 
 Because the point of optional is that it could be "empty", but if you're calling a function on some data you can't just call it on nothing so it doesn't make sense for it to be a parameter.
 
+James: Not true. Many methods will have optional parameters that may be null. Will discuss in supervision.
+
 (d) findEmail could instead throw an exception when there is no such user. When would you
 return an Optional, and when would you throw?
 
 return an optional when missing a user is a normal expected response e.g. lookup, and throw when it definitely should be there
 
+James: Yes
 
 9.3. (W) You are writing a method for a banking application void withdraw(double amount)
 that withdraws money from an account. If the amount is larger than the account’s balance, the
@@ -104,6 +111,7 @@ type.
 
 checked exceptions are failures a careful caller can recover from whereas unchecked exceptions are for programming errors/bugs. Not having enough money isn't a bug it's just unlucky for the broke caller.
 
+James: Or, more generally, something that is a potentially expected part of the process that the caller shoudl be informed about and make a business decision on how to handle.
 
 9.4. (W) The method below reads a port number from a configuration setting.
 static final int DEFAULT_PORT = 8080;
@@ -120,22 +128,33 @@ the program crashing?
 
 The program returns 8080 because it swallows the error. This is worse than crashing because even though it's probably what the user intended, they entered an invalid code and were never alerted to the fact, meaning in the future they may make the same mistake but with worse consequences because they didn't realise this time.
 
+James: Yes. good,
+
 (b) Write a JUnit test that exposes the problem.
 
 JUnit?!?!?!?
+
+James: Yes...as also covered in Section 1 and 6....will discuss in supervision.
 
 (c) Fix the method. Distinguish between a missing setting (use the default) and a malformed
 one.
 
 static final int DEFAULT_PORT = 8080;
 static int parsePort(String setting) {
+
+    // James. Best to check for the missing first.
+    // if (setting == null || setting.isEmpty()) {return DEFAULT_PORT;}
+    // then only continue if we need to parse anything
+
     try {
         return Integer.parseInt(setting.trim());
     } catch (ResourceNotFoundException e) {
+         // James: If you check the JavaDoc you will see that Integer.parseInt only throws a NumberFormatException
         // ignore and use the default
     } catch (IllegalArgumentException e) {
         IO.println("Illegal Argument".)
         // idk what to do after
+        // The point is NOT to handle the Exception, but throw it
     }
     return DEFAULT_PORT;
 }
@@ -192,6 +211,8 @@ public class ExceptionTest {
 feels bizarre to me
 Also violates core programming rules, do NOT use exceptions for ordinary control flow as it confuses readers and can mask real bugs as well as being more computationally expensive as JVM has to build a full stack trace.
 
+James: You are correct. This is bizarre, and verges on the blasphemous.
+
 
 9.7. (*) In Java try...finally blocks can be applied to any code; no catch is needed. The
 code in the finally block is guaranteed to run after that in the try block. Suggest how you
@@ -202,6 +223,7 @@ does Java’s try-with-resources statement improve on this?
 finally is always guaranteed to run at the end of a try except block, in the same way a destructor must always run at the end of its construction's lifetime.
 try with automatically calls instructors at the end of the block without the programmer even having to call it themselves which is awesome!
 
+James: Yes
 
 9.8. By experimentation or otherwise, work out what happens when the following method is
 executed.
@@ -212,6 +234,7 @@ public static int x() {
 
 there's nothing inside the finally block im confused??? it just returns 6 if nothing else is happening.
 
+James: The idea was to experiment by putting stuff in the finally block, and seeing what happens.
 
 9.9. (*) Test-driven development. A timetabling program needs a method static int
 minutes(String text) that converts durations written like "1h30m", "2h" or "45m" into a
@@ -221,6 +244,8 @@ less than 60, and anything else (including the empty string) is invalid.
 including the invalid cases. Push them and watch CI fail.
 
 I'm really bad with understanding JUnit sorry this is like Mockito all over again.
+
+James: Mockito is an advanced version of JUnit (to a first approximation).
 
 (b) Now implement the method so that all your tests pass.
 
@@ -239,6 +264,7 @@ Strategy is when, instead of hardcoding algorithms, callers can pass in whatever
 State is when changes of status are implemented as a seperate class which is then used within the class.
 The difference lies in strategy being chosen from outside by the caller and state replacing methods inside the object.
 
+James: Yes. Plus both are behavioural patterns that change the behaviour of the client.
 
 10.2. In lectures the State pattern was used for academic rank: Academic holds a Rank, and
 each rank is a record that knows its salary and what it is promoted to.
@@ -248,6 +274,8 @@ problems with each of these compared with the State pattern.
 
 The problem lies in that every object's class is fixed at creation, and so you can't cast a lecturer to a professor if they get promoted, the entire object would have to be destroyed and recreated.
 
+James: Yes...and then all references to the old object found and replaced (*very* error prone)
+
 (b) Academic gains a method getRank() that returns its rank field. With the lecture’s record
 ranks, is that safe? Now suppose the ranks were mutable classes with a setSalary method
 (to give one person a pay rise). Why could getRank() then not simply return the rank
@@ -255,12 +283,16 @@ object?
 
 it's safe with records because they are immutable, and getRank() can return the reference freely, however if rank were mutable then the salary within each rank could be replaced by a malicious caller who uses getRank to access the reference.
 
+James: Yes. There is no danger of changing the source object...but it may be worth noting that we have a potentially stale reference (i.e. if the academic is later promoted, we do not know this)
+
 (c) For the mutable version, alternatives are to return a separate rank indicator (e.g. an enum);
 to return a copy of the rank object; or to return an unmodifiable version of the object.
 Using an appropriate design pattern, which you should identify, show how to achieve the
 unmodifiable version, and identify any problems that might occur.
 
 Using a decorator
+
+James: Yes....and more details...
 
 
 10.3. (W) In lectures the Strategy pattern was used to filter apples:
@@ -301,6 +333,8 @@ Strategy pattern gone away?
 By using the built-in functional interfaces of Predicate and filter.
 No, these functional interfaces still use strategy.
 
+James: Yes
+
 
 10.4. (W) An Accelerometer class notifies other parts of a fitness app (a step counter, a screen,
 a logger) whenever a new reading arrives.
@@ -314,10 +348,13 @@ how observers then register.
 
 unsure
 
+James: Can discuss in supervision. Like the previous question this is still a implementation of the same pattern, but in a different way.
+
 (c) Why does publish below iterate over a copy of the listener list?
 
 There is no publish below but it iterates over a copy because if the list is modified mid iteration it throws a ConcurrentModificationException.
 
+James: Well interpolated! I presume there is a version 2 of the examples sheet somewhere.
 
 10.5. (W) A colleague implements the app’s settings as a Singleton: a class with a private
 constructor and a static getInstance() method. Give two reasons why this makes the code
@@ -328,6 +365,7 @@ them while still ensuring there is only one settings object in the running progr
 2. Can't create multiple alternative settings (for convenience)
 Dependency injection means you can "pass in" multiple settings windows to test.
 
+James: Yes.
 
 10.6. A drawing program has an abstract Shape class. Each Shape object supports a draw()
 method that draws the relevant shape on the screen (as per the example in lectures). There
@@ -356,6 +394,8 @@ around some of the shapes? Show how this would work.
 
 a Decorator
 
+James: Yes...and how would this work?
+
 
 10.7. (*) For some applications the Decorator pattern has the weakness that decorated objects
 can be decorated. For example, wrapped shop items should not be wrapped again! Show how
@@ -364,3 +404,5 @@ to solve it at compile time (so the compiler won’t allow it rather than the JV
 exception).
 
 By creating sub-interfaces of wrapped and unwrapped items.
+
+James: The correct underlying idea. ('Show' almost always means write code, or at least pseudo-code)
