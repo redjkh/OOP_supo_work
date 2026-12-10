@@ -1,0 +1,366 @@
+9.1. (W) The following code captures errors using return values. Rewrite it to use exceptions.
+
+public class RetValTest {
+    public static String sEmail = "";
+    public static int extractCamEmail(String sentence) {
+        if (sentence == null || sentence.length() == 0)
+            return -1; // Error sentence empty
+
+        String tokens[] = sentence.split(" "); // split into tokens
+        for (int i = 0; i < tokens.length; i++) {
+            if (tokens[i].endsWith("@cam.ac.uk")) {
+                sEmail = tokens[i];
+                return 0; // success
+            }
+        }
+        return 2; // Error no cam email found
+    }
+
+    public static void main(String[] args) {
+        int ret = RetValTest.extractCamEmail("My email is rkh23@cam.ac.uk");
+        if (ret == 0) System.out.println("Success: " + RetValTest.sEmail);
+        else if (ret == -1) System.out.println("Supplied string empty");
+        else System.out.println("No @cam address in supplied string");
+    }
+}
+
+public class RetValTest {
+    public static String sEmail = "";
+    public static int extractCamEmail(String sentence) {
+        if (sentence == null || sentence.length() == 0)
+            return -1; // Error sentence empty
+
+        try {
+            String tokens[] = sentence.split(" "); // split into tokens
+            for (int i = 0; i < tokens.length; i++) {
+                if (not tokens[i].endsWith("@cam.ac.uk")) {
+                    throw NoCamEmailException;
+                }
+                sEmail = tokens[i];
+                System.out.println("Success: " + RetValTest.sEmail); // success
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Supplied string empty");
+        } catch (NoCamEmailException e) {
+            System.out.println("No @cam address in supplied string"); // Error no cam email found
+        }
+    }
+
+    public static void main(String[] args) {
+        RetValTest.extractCamEmail("My email is rkh23@cam.ac.uk");
+    }
+}
+
+
+9.2. (W) The method findEmail below returns null when there is no such user.
+// Returns null if there is no such user
+public String findEmail(String crsid) {
+    return emails.get(crsid);
+}
+(a) Why is returning null like this risky for callers? (Tony Hoare called null his “billion-dollar
+mistake”.)
+
+Because if the programmer forgets to check for null even one single time it throws an exception.
+
+(b) Rewrite it to return an Optional<String>, and show a caller that prints either “Mail sent
+to” the address or “No email for” the user. Write the caller twice: once with isPresent
+and get, and once with no if at all, using map and orElse. What has been gained over
+the null version?
+
+public Optional<String> findEmail(String crsid) {
+    return Optional.of(emails.get(crsid));
+}
+
+//using ispresent
+if (findEmails("eu244").isPresent()) {
+    System.out.println("Mail sent to eu244");
+} else {
+    System.out.println("No email for eu244");
+}
+
+// using orelse
+findEmail("eu244").ifPresent().orElseGet(() -> System.out.println("No email for eu244"))
+
+(c) Why is Optional recommended as a return type but not for fields or parameters?
+
+Because the point of optional is that it could be "empty", but if you're calling a function on some data you can't just call it on nothing so it doesn't make sense for it to be a parameter.
+
+(d) findEmail could instead throw an exception when there is no such user. When would you
+return an Optional, and when would you throw?
+
+return an optional when missing a user is a normal expected response e.g. lookup, and throw when it definitely should be there
+
+
+9.3. (W) You are writing a method for a banking application void withdraw(double amount)
+that withdraws money from an account. If the amount is larger than the account’s balance, the
+withdrawal should fail.
+(a) Should you create an InsufficientFundsException that is checked (i.e., extends
+Exception) or unchecked (i.e., extends RuntimeException)?
+
+checked
+
+(b) Justify your choice, referring to the lectures on how clients are expected to handle each
+type.
+
+checked exceptions are failures a careful caller can recover from whereas unchecked exceptions are for programming errors/bugs. Not having enough money isn't a bug it's just unlucky for the broke caller.
+
+
+9.4. (W) The method below reads a port number from a configuration setting.
+static final int DEFAULT_PORT = 8080;
+static int parsePort(String setting) {
+    try {
+        return Integer.parseInt(setting.trim());
+    } catch (Exception e) {
+        // ignore and use the default
+    }
+    return DEFAULT_PORT;
+}
+(a) A user sets the port to 8O80 (with a letter O). What happens, and why is this worse than
+the program crashing?
+
+The program returns 8080 because it swallows the error. This is worse than crashing because even though it's probably what the user intended, they entered an invalid code and were never alerted to the fact, meaning in the future they may make the same mistake but with worse consequences because they didn't realise this time.
+
+(b) Write a JUnit test that exposes the problem.
+
+JUnit?!?!?!?
+
+(c) Fix the method. Distinguish between a missing setting (use the default) and a malformed
+one.
+
+static final int DEFAULT_PORT = 8080;
+static int parsePort(String setting) {
+    try {
+        return Integer.parseInt(setting.trim());
+    } catch (ResourceNotFoundException e) {
+        // ignore and use the default
+    } catch (IllegalArgumentException e) {
+        IO.println("Illegal Argument".)
+        // idk what to do after
+    }
+    return DEFAULT_PORT;
+}
+
+
+9.5. Write a Java function that computes the square root of a double number using the Newton
+Raphson method.
+(a) Your function should make appropriate use of exceptions and assertions.
+
+public int nrSQRT(double num) {
+    // checking its valid
+    if (Double.isNaN(num) || num < 0.0) {
+        throw new IllegalArgumentException("Cannot take sqrt of: " + num);
+    }
+    if (num == 0.0) {
+        return 0.0;
+    }
+    if (Double.isInfinite(num)) {
+        return Double.POSITIVE_INFINITY;
+    }
+
+    double x = num/2.0;
+    // choosing arbitrary end point
+    while (Math.abs(x * x - num > 0.01) {
+        x = x - (x^2 - num)/(2*x)
+    }
+    return x;
+}
+
+(b) Write JUnit tests for it, including a test that it rejects invalid input.
+
+JUnit?!?!?!?
+
+
+9.6. Comment on the following implementation of pow, which computes the power of a number:
+public class Answer extends Exception {
+    private int mAns;
+    public Answer(int a) { mAns = a; }
+    public int getAns() { return mAns; }
+}
+
+public class ExceptionTest {
+    private void powaux(int x, int v, int n) throws Answer {
+        if (n == 0) throw new Answer(v);
+        else powaux(x, v * x, n - 1);
+    }
+    public int pow(int x, int n) {
+        try { powaux(x, 1, n); }
+        catch (Answer a) { return a.getAns(); }
+        return 0;
+    }
+}
+
+feels bizarre to me
+Also violates core programming rules, do NOT use exceptions for ordinary control flow as it confuses readers and can mask real bugs as well as being more computationally expensive as JVM has to build a full stack trace.
+
+
+9.7. (*) In Java try...finally blocks can be applied to any code; no catch is needed. The
+code in the finally block is guaranteed to run after that in the try block. Suggest how you
+could make use of this to emulate the behaviour of a destructor (which is called immediately
+when we indicate we are finished with the object, not at some indeterminate time later). How
+does Java’s try-with-resources statement improve on this?
+
+finally is always guaranteed to run at the end of a try except block, in the same way a destructor must always run at the end of its construction's lifetime.
+try with automatically calls instructors at the end of the block without the programmer even having to call it themselves which is awesome!
+
+
+9.8. By experimentation or otherwise, work out what happens when the following method is
+executed.
+public static int x() {
+    try { return 6; }
+    finally { ... }
+}
+
+there's nothing inside the finally block im confused??? it just returns 6 if nothing else is happening.
+
+
+9.9. (*) Test-driven development. A timetabling program needs a method static int
+minutes(String text) that converts durations written like "1h30m", "2h" or "45m" into a
+number of minutes. Hours come before minutes, there are no spaces, the minutes part must be
+less than 60, and anything else (including the empty string) is invalid.
+(a) Before writing the method, write a set of JUnit tests that pin down this specification,
+including the invalid cases. Push them and watch CI fail.
+
+I'm really bad with understanding JUnit sorry this is like Mockito all over again.
+
+(b) Now implement the method so that all your tests pass.
+
+(c) Did writing the tests first change any decisions about the specification? Give one advantage
+and one limitation of test-driven development.
+
+(d) The CI coverage report says your tests execute 100% of the lines of minutes. Does that
+mean the method is correct? Give an example of a bug that 100% line coverage would not
+catch.
+
+------------------------------------------------------------------------------------------------
+
+10.1. (W) Explain the difference between the State pattern and the Strategy pattern.
+
+Strategy is when, instead of hardcoding algorithms, callers can pass in whatever implementation they want.
+State is when changes of status are implemented as a seperate class which is then used within the class.
+The difference lies in strategy being chosen from outside by the caller and state replacing methods inside the object.
+
+
+10.2. In lectures the State pattern was used for academic rank: Academic holds a Rank, and
+each rank is a record that knows its salary and what it is promoted to.
+(a) The lecture’s first version switched on a rank string in every method. Another tempting
+design makes Lecturer, AssocProf and Professor subclasses of Academic. Explain the
+problems with each of these compared with the State pattern.
+
+The problem lies in that every object's class is fixed at creation, and so you can't cast a lecturer to a professor if they get promoted, the entire object would have to be destroyed and recreated.
+
+(b) Academic gains a method getRank() that returns its rank field. With the lecture’s record
+ranks, is that safe? Now suppose the ranks were mutable classes with a setSalary method
+(to give one person a pay rise). Why could getRank() then not simply return the rank
+object?
+
+it's safe with records because they are immutable, and getRank() can return the reference freely, however if rank were mutable then the salary within each rank could be replaced by a malicious caller who uses getRank to access the reference.
+
+(c) For the mutable version, alternatives are to return a separate rank indicator (e.g. an enum);
+to return a copy of the rank object; or to return an unmodifiable version of the object.
+Using an appropriate design pattern, which you should identify, show how to achieve the
+unmodifiable version, and identify any problems that might occur.
+
+Using a decorator
+
+
+10.3. (W) In lectures the Strategy pattern was used to filter apples:
+interface ApplePredicate {
+    boolean test(Apple a);
+}
+
+static class HeavyApples implements ApplePredicate {
+    public boolean test(Apple a) { return a.weight() > 150; }
+}
+
+static class GreenApples implements ApplePredicate {
+    public boolean test(Apple a) { return a.colour().equals("green"); }
+}
+
+static List<Apple> filterApples(List<Apple> apples, ApplePredicate p) {
+    List<Apple> result = new ArrayList<>();
+    for (Apple a : apples) {
+        if (p.test(a)) result.add(a);
+    }
+    return result;
+}
+// filterApples(inventory, new HeavyApples())
+
+(a) Identify the strategy interface and the concrete strategies.
+
+ApplePredicate is the strategy interface and HeavyApples and GreenApples are the concrete strategies.
+
+(b) Rewrite the two calls that select heavy apples and green apples using lambdas, so that the
+HeavyApples and GreenApples classes are no longer needed.
+
+HeavyApples = (a -> a.weight() > 150)
+GreenApples = (a -> a.colour() == "green")
+
+(c) Explain why ApplePredicate itself can be replaced by a standard interface. Has the
+Strategy pattern gone away?
+
+By using the built-in functional interfaces of Predicate and filter.
+No, these functional interfaces still use strategy.
+
+
+10.4. (W) An Accelerometer class notifies other parts of a fitness app (a step counter, a screen,
+a logger) whenever a new reading arrives.
+(a) Describe the classic Observer pattern for this situation, with a UML class diagram.
+
+screen, logger, and step counter all point to the accelerometer.
+Relationship is that each of these has ONE accelerometer whereas any accelerometer can have 0 or more of these.
+
+(b) Show how the same thing can be done with a list of Consumer<Reading> callbacks, and
+how observers then register.
+
+unsure
+
+(c) Why does publish below iterate over a copy of the listener list?
+
+There is no publish below but it iterates over a copy because if the list is modified mid iteration it throws a ConcurrentModificationException.
+
+
+10.5. (W) A colleague implements the app’s settings as a Singleton: a class with a private
+constructor and a static getInstance() method. Give two reasons why this makes the code
+that uses the settings hard to test, and explain how dependency injection (Section 5) avoids
+them while still ensuring there is only one settings object in the running program.
+
+1. If you want to run tests on multiple different settings you have to wait between tests and change the settings
+2. Can't create multiple alternative settings (for convenience)
+Dependency injection means you can "pass in" multiple settings windows to test.
+
+
+10.6. A drawing program has an abstract Shape class. Each Shape object supports a draw()
+method that draws the relevant shape on the screen (as per the example in lectures). There
+are a series of concrete subclasses of Shape, including Circle and Rectangle. The drawing
+program keeps a list of all shapes in a List<Shape> object.
+(a) Should draw() be an abstract method?
+
+yes
+
+(b) Write Java code for the method called by the main application to draw all the shapes on
+each screen refresh.
+
+public void drawAll(List<Shape> shapes) {
+    for (Shape s : shapes) {
+        s.draw();
+    }
+}
+
+(c) Show how to use the Composite pattern to allow sets of shapes to be grouped together and
+treated as a single entity.
+
+by creating a class that extends shape and holds a list of shapes.
+
+(d) Which design pattern would you use if you wanted to extend the program to draw frames
+around some of the shapes? Show how this would work.
+
+a Decorator
+
+
+10.7. (*) For some applications the Decorator pattern has the weakness that decorated objects
+can be decorated. For example, wrapped shop items should not be wrapped again! Show how
+to prevent a wrapped item from being wrapped. It is easy to solve at runtime using a flag; try
+to solve it at compile time (so the compiler won’t allow it rather than the JVM throwing an
+exception).
+
+By creating sub-interfaces of wrapped and unwrapped items.
